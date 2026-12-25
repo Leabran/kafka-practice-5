@@ -11,45 +11,7 @@
 `customers.public.orders`.
 
 
-## 1 Состав проекта
-
-kafka-connect-practice-5/
-├── docker-compose.yaml                 # весь стек: Kafka, PostgreSQL, Kafka Connect, Kafka UI, Prometheus, Grafana
-├── connectors/
-│   └── pg-connector-config.json        # конфигурация Debezium PostgreSQL Connector
-├── kafka-connect/
-│   ├── Dockerfile                      # образ Kafka Connect + Debezium 2.5.4.Final + JMX Exporter 0.15.0
-│   └── kafka-connect.yml               # правила JMX Exporter (JMX -> метрики Prometheus)
-├── postgres/
-│   ├── custom-config.conf              # wal_level=logical и параметры логической репликации
-│   └── init/
-│       ├── 01_schema.sql               # таблицы users и orders
-│       └── 02_seed.sql                 # тестовые данные из задания
-├── scripts/
-│   ├── register-connector.ps1          # регистрация коннектора (Windows PowerShell)
-│   ├── register-connector.sh           # регистрация коннектора (Linux/macOS)
-│   ├── save-logs.ps1 / save-logs.sh    # сохранение лога Kafka Connect
-│   └── live-changes.sql                # дополнительные INSERT/UPDATE/DELETE для live-демонстрации
-├── consumer/
-│   ├── consume.py                      # Python-потребитель: печатает CDC-события в терминал
-│   └── requirements.txt                # kafka-python==3.0.13
-├── monitoring/
-│   ├── prometheus/prometheus.yml       # scrape-конфигурация Prometheus
-│   └── grafana/
-│       ├── provisioning/datasources/datasource.yml     # автоматическое подключение Prometheus
-│       ├── provisioning/dashboards/dashboards.yml      # автоматическая загрузка дашборда
-│       └── dashboards/kafka-connect-debezium.json      # готовый дашборд (19 панелей и 4 строки)
-├── tools/
-│   └── make_dashboard.py               # генератор JSON-дашборда Grafana
-├── docs/
-│   ├── debezium-connector.log          # сохранённый лог запуска Kafka Connect и Debezium
-│   └── Практическая_работа_5_отчёт.docx # отчёт: теория, задание, решение, проверка
-├── .gitignore
-└── README.md
-
-
-
-### 2 Связь компонентов
+### Связь компонентов
 
 1. При первом запуске PostgreSQL выполняет скрипты из `postgres/init/`: создаёт таблицы и
    вставляет тестовые строки (4 пользователя и 5 заказов).
@@ -70,7 +32,7 @@ kafka-connect-practice-5/
 9. Kafka UI — необязательный, но удобный способ увидеть топики и сообщения глазами.
 
 
-## 3 Как запускать
+## Как запускать
 
 ```powershell
 docker compose up -d --build

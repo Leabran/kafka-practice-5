@@ -1,0 +1,104 @@
+---
+# JMX Exporter: превращает JMX-метрики Kafka Connect, Kafka Producer и Debezium
+# в метрики Prometheus. Файл подключается через -javaagent в docker-compose.yaml.
+lowercaseOutputName: false
+lowercaseOutputLabelNames: false
+
+whitelistObjectNames:
+  - "kafka.connect:*"
+  - "kafka.producer:*"
+  - "debezium.postgres:*"
+
+rules:
+  # ---------------------------------------------------------------------------
+  # Kafka Connect: метрики задач коннекторов.
+  # Пример JMX-имени:
+  # kafka.connect<type=source-task-metrics, connector=pg-connector, task=0>
+  #   <>source-record-write-total: 12345
+  # Получится метрика:
+  # kafka_connect_source_task_source_record_write_total{connector="pg-connector",task="0"}
+  # ---------------------------------------------------------------------------
+  - pattern: 'kafka\.connect<type=(.+)-task-metrics, connector=([^,>]+), task=(\d+)><>([^:]+): (.+)'
+    name: kafka_connect_$1_task_$4
+    labels:
+      connector: "$2"
+      task: "$3"
+
+  # ---------------------------------------------------------------------------
+  # Kafka Connect: количество задач у конкретного коннектора.
+  # Пример: kafka_connect_worker_connector_running_task_count{connector="pg-connector"}
+  # ---------------------------------------------------------------------------
+  - pattern: 'kafka\.connect<type=connect-worker-metrics, connector=([^,>]+)><>connector-([^:]+): (.+)'
+    name: kafka_connect_worker_connector_$2
+    labels:
+      connector: "$1"
+
+  # ---------------------------------------------------------------------------
+  # Kafka Connect: общие метрики воркера.
+  # Пример: kafka_connect_worker_connector_count, kafka_connect_worker_task_count
+  # ---------------------------------------------------------------------------
+  - pattern: 'kafka\.connect<type=connect-worker-metrics><>([^:]+): (.+)'
+    name: kafka_connect_worker_$1
+
+  # ---------------------------------------------------------------------------
+  # Kafka Producer, который Kafka Connect использует для отправки данных.
+  # Пример: kafka_producer_batch_size_avg, kafka_producer_record_send_rate,
+  # kafka_producer_records_per_request_avg, kafka_producer_record_size_avg.
+  # ---------------------------------------------------------------------------
+  - pattern: 'kafka\.producer<type=producer-metrics, client-id=([^,>]+)><>([^:]+): (.+)'
+    name: kafka_producer_$2
+    labels:
+      client_id: "$1"
+
+  # ---------------------------------------------------------------------------
+  # Debezium: метрики коннектора и его задач.
+  # Итоговые имена: debezium_metrics_TotalNumberOfEventsSeen,
+  # debezium_metrics_MilliSecondsBehindSource и т. п.
+  # Сначала идут более конкретные варианты с task/database.
+  # ---------------------------------------------------------------------------
+  - pattern: 'debezium\.([^<]+)<type=connector-metrics, server=([^,>]+), task=([^,>]+), context=([^,>]+), database=([^,>]+)><>([^:]+): (.+)'
+    name: debezium_metrics_$6
+    labels:
+      plugin: "$1"
+      server: "$2"
+      task: "$3"
+      context: "$4"
+      database: "$5"
+
+  - pattern: 'debezium\.([^<]+)<type=connector-metrics, context=([^,>]+), server=([^,>]+), task=([^,>]+)><>([^:]+): (.+)'
+    name: debezium_metrics_$5
+    labels:
+      plugin: "$1"
+      context: "$2"
+      server: "$3"
+      task: "$4"
+
+  - pattern: 'debezium\.([^<]+)<type=connector-metrics, server=([^,>]+), task=([^,>]+), context=([^,>]+)><>([^:]+): (.+)'
+    name: debezium_metrics_$5
+    labels:
+      plugin: "$1"
+      server: "$2"
+      task: "$3"
+      context: "$4"
+
+  - pattern: 'debezium\.([^<]+)<type=connector-metrics, context=([^,>]+), server=([^,>]+)><>RowsScanned: (.+)'
+    name: debezium_metrics_RowsScanned
+    labels:
+      plugin: "$1"
+      context: "$2"
+      server: "$3"
+
+  - pattern: 'debezium\.([^<]+)<type=connector-metrics, context=([^,>]+), server=([^,>]+), key=([^>]+)><>RowsScanned: (.+)'
+    name: debezium_metrics_RowsScanned
+    labels:
+      plugin: "$1"
+      context: "$2"
+      server: "$3"
+      table: "$4"
+
+  - pattern: 'debezium\.([^<]+)<type=connector-metrics, context=([^,>]+), server=([^,>]+)><>([^:]+): (.+)'
+    name: debezium_metrics_$4
+    labels:
+      plugin: "$1"
+      context: "$2"
+      server: "$3"

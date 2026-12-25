@@ -1,0 +1,32 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "tasks.max": "1",
+
+  "database.hostname": "postgres",
+  "database.port": "5432",
+  "database.user": "postgres-user",
+  "database.password": "postgres-pw",
+  "database.dbname": "customers",
+
+  "plugin.name": "pgoutput",
+  "slot.name": "debezium_customers",
+  "publication.name": "dbz_customers_publication",
+  "publication.autocreate.mode": "filtered",
+
+  "topic.prefix": "customers",
+  "table.include.list": "public.users,public.orders",
+  "include.schema.changes": "false",
+
+  "topic.creation.enable": "true",
+  "topic.creation.default.replication.factor": "1",
+  "topic.creation.default.partitions": "1",
+
+  "snapshot.mode": "initial",
+  "heartbeat.interval.ms": "10000",
+  "tombstones.on.delete": "false",
+
+  "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "key.converter.schemas.enable": "false",
+  "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "value.converter.schemas.enable": "false"
+}
